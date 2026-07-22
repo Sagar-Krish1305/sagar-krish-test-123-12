@@ -1,0 +1,45 @@
+import { formatDistanceToNowStrict, format, isToday } from 'date-fns'
+
+export function relativeTime(iso: string): string {
+  return `${formatDistanceToNowStrict(new Date(iso))} ago`
+}
+
+export function absoluteTime(iso: string): string {
+  return format(new Date(iso), 'MMM d, yyyy · h:mm a')
+}
+
+export function shortDate(iso: string): string {
+  return format(new Date(iso), 'MMM d')
+}
+
+export function resolvedToday(iso: string | null): boolean {
+  return iso != null && isToday(new Date(iso))
+}
+
+// Signed, human countdown to a due time: "2h 15m left" or "1h 3m over".
+export function slaCountdown(dueISO: string, now = Date.now()): { label: string; over: boolean } {
+  const diffMs = new Date(dueISO).getTime() - now
+  const over = diffMs < 0
+  const totalMin = Math.floor(Math.abs(diffMs) / 60000)
+  const days = Math.floor(totalMin / (60 * 24))
+  const hours = Math.floor((totalMin % (60 * 24)) / 60)
+  const mins = totalMin % 60
+  const parts = days > 0 ? `${days}d ${hours}h` : hours > 0 ? `${hours}h ${mins}m` : `${mins}m`
+  return { label: over ? `${parts} over` : `${parts} left`, over }
+}
+
+export function minutesToHm(total: number): string {
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  if (h > 0) return `${h}h ${m}m`
+  return `${m}m`
+}
+
+export function initials(name: string): string {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+}
