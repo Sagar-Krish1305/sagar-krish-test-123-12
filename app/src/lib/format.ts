@@ -1,15 +1,25 @@
 import { formatDistanceToNowStrict, format, isToday } from 'date-fns'
 
+// date-fns throws on an unparseable date and `format` happily prints "Invalid Date";
+// a malformed timestamp from the API should degrade to an em dash, not blow up a row.
+function parse(iso: string): Date | null {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 export function relativeTime(iso: string): string {
-  return `${formatDistanceToNowStrict(new Date(iso))} ago`
+  const date = parse(iso)
+  return date ? `${formatDistanceToNowStrict(date)} ago` : '—'
 }
 
 export function absoluteTime(iso: string): string {
-  return format(new Date(iso), 'MMM d, yyyy · h:mm a')
+  const date = parse(iso)
+  return date ? format(date, 'MMM d, yyyy · h:mm a') : '—'
 }
 
 export function shortDate(iso: string): string {
-  return format(new Date(iso), 'MMM d')
+  const date = parse(iso)
+  return date ? format(date, 'MMM d') : '—'
 }
 
 export function resolvedToday(iso: string | null): boolean {
