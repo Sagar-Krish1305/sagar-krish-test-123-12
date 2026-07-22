@@ -1,5 +1,5 @@
 import type { Ticket } from './domain'
-import { OPEN_STATUSES, STATUSES, isBreaching, isOpen } from './domain'
+import { STATUSES, isBreaching, isOpen } from './domain'
 import { resolvedToday } from './format'
 import type { PresetView } from './ui-store'
 
@@ -12,7 +12,9 @@ export function applyPreset(tickets: Ticket[], preset: PresetView, currentAgentI
     case 'Breaching SLA':
       return tickets.filter((t) => isBreaching(t))
     case 'All open':
-      return tickets.filter((t) => OPEN_STATUSES.includes(t.status))
+      // use the same isOpen predicate the other presets use, so "open" can only ever
+      // mean one thing — this branch was the lone caller reading OPEN_STATUSES directly
+      return tickets.filter((t) => isOpen(t.status))
     case 'Recently resolved':
       return tickets.filter((t) => t.status === 'Resolved' || t.status === 'Closed')
     default:
