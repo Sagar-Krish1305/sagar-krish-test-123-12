@@ -1,5 +1,5 @@
 import type { Ticket } from './domain'
-import { OPEN_STATUSES, isBreaching, isOpen } from './domain'
+import { OPEN_STATUSES, STATUSES, isBreaching, isOpen } from './domain'
 import { resolvedToday } from './format'
 import type { PresetView } from './ui-store'
 
@@ -68,8 +68,10 @@ export function sortTickets(tickets: Ticket[], key: string, dir: 'asc' | 'desc')
         break
       }
       case 'status':
-        av = a.status
-        bv = b.status
+        // sort by lifecycle order (New → Closed), not alphabetically — alphabetical
+        // put "Closed" before "New" and read as random to anyone scanning the queue
+        av = STATUSES.indexOf(a.status)
+        bv = STATUSES.indexOf(b.status)
         break
       case 'sla':
         av = new Date(a.slaDueAt).getTime()
