@@ -1,5 +1,5 @@
 import type { Ticket } from './domain'
-import { OPEN_STATUSES, isBreaching, isOpen } from './domain'
+import { STATUSES, isBreaching, isOpen } from './domain'
 import { resolvedToday } from './format'
 import type { PresetView } from './ui-store'
 
@@ -12,7 +12,9 @@ export function applyPreset(tickets: Ticket[], preset: PresetView, currentAgentI
     case 'Breaching SLA':
       return tickets.filter((t) => isBreaching(t))
     case 'All open':
-      return tickets.filter((t) => OPEN_STATUSES.includes(t.status))
+      // use the same isOpen predicate the other presets use, so "open" can only ever
+      // mean one thing — this branch was the lone caller reading OPEN_STATUSES directly
+      return tickets.filter((t) => isOpen(t.status))
     case 'Recently resolved':
       return tickets.filter((t) => t.status === 'Resolved' || t.status === 'Closed')
     default:
@@ -68,8 +70,10 @@ export function sortTickets(tickets: Ticket[], key: string, dir: 'asc' | 'desc')
         break
       }
       case 'status':
-        av = a.status
-        bv = b.status
+        // sort by lifecycle order (New → Closed), not alphabetically — alphabetical
+        // put "Closed" before "New" and read as random to anyone scanning the queue
+        av = STATUSES.indexOf(a.status)
+        bv = STATUSES.indexOf(b.status)
         break
       case 'sla':
         av = new Date(a.slaDueAt).getTime()
