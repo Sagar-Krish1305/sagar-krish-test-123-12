@@ -36,9 +36,13 @@ export function minutesToHm(total: number): string {
 }
 
 export function initials(name: string): string {
+  // split on any whitespace run and drop empties — a double space or a trailing
+  // space used to yield an undefined segment, so "Ada  Lovelace" rendered "A"
   return name
-    .split(' ')
-    .map((p) => p[0])
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
     .slice(0, 2)
     .join('')
     .toUpperCase()
